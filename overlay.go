@@ -63,8 +63,15 @@ func Overlay(bg, overlay string, row, col int, ignoreMarginWhitespace bool) (str
 			bgRight = ansi.TruncateLeftWc(bgLine, insertPoint, "")
 		}
 
+		// Reset any active ANSI style from bgLeft so overlay renders unstyled.
+		// Only needed when the background contains ANSI escape sequences.
+		reset := ""
+		if strings.Contains(bgLeft, "\x1b") {
+			reset = "\x1b[0m"
+		}
+
 		// Combine the left part, overlay, and right part
-		bgLines[targetRow] = bgLeft + overlayLine + bgRight
+		bgLines[targetRow] = bgLeft + reset + overlayLine + bgRight
 	}
 
 	return strings.Join(bgLines, "\n"), nil
