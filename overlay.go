@@ -25,7 +25,8 @@ func OverlayCenter(bg string, overlay string, ignoreMarginWhitespace bool) (stri
 
 // Overlay writes the overlay string onto the background string at the specified row and column.
 // Background ANSI escape sequences that would be overwritten are truncated on either side of
-// the overlay lines.
+// the overlay lines. An ANSI reset is inserted before the overlay text to prevent background
+// styles from bleeding into the overlay.
 // In this case, the row and column are zero indexed.
 func Overlay(bg, overlay string, row, col int, ignoreMarginWhitespace bool) (string, error) {
 	bgLines := strings.Split(bg, "\n")
