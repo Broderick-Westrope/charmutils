@@ -170,7 +170,12 @@ func TestOverlay(t *testing.T) {
 			ignoreMarginWhitespace: true,
 			want:                   "Line 1\nLi***2\nLi***3\nLine 4\nLine 5",
 		},
+		// ANSI test expectations track exact escape sequence output from the ansi package.
+		// The structure is: [bgLeft][reset][overlay][bgRight]
+		// where [reset] = \x1b[0m when bgLeft contains escape sequences.
+
 		"single line; overlay within ANSI sequence": {
+			// [red]RE[/r] [reset] *** [red]EXT[/r] Normal
 			bg:                     "Normal \x1b[31mRED TEXT\x1b[0m Normal",
 			overlay:                "***",
 			row:                    0,
@@ -179,6 +184,7 @@ func TestOverlay(t *testing.T) {
 			want:                   "Normal \x1b[31mRE\x1b[0m\x1b[0m***\x1b[31mEXT\x1b[0m Normal",
 		},
 		"single line; overlay starts before ANSI sequence": {
+			// Norma [red][/r] [reset] ***** [red] TEXT[/r] Normal
 			bg:                     "Normal \x1b[31mRED TEXT\x1b[0m Normal",
 			overlay:                "*****",
 			row:                    0,
@@ -187,6 +193,7 @@ func TestOverlay(t *testing.T) {
 			want:                   "Norma\x1b[31m\x1b[0m\x1b[0m*****\x1b[31m TEXT\x1b[0m Normal",
 		},
 		"single line; overlay ends after ANSI sequence": {
+			// Normal [red]RED T[/r] [reset] ***** [red][/r]ormal
 			bg:                     "Normal \x1b[31mRED TEXT\x1b[0m Normal",
 			overlay:                "*****",
 			row:                    0,
@@ -195,6 +202,7 @@ func TestOverlay(t *testing.T) {
 			want:                   "Normal \x1b[31mRED T\x1b[0m\x1b[0m*****\x1b[31m\x1b[0mormal",
 		},
 		"single line; multiple ANSI sequences": {
+			// Normal [red]RE[/r] [green][/r] [reset] ***** [red][/r] [green]EN[/r] Normal
 			bg:                     "Normal \x1b[31mRED\x1b[0m \x1b[32mGREEN\x1b[0m Normal",
 			overlay:                "*****",
 			row:                    0,
@@ -202,7 +210,28 @@ func TestOverlay(t *testing.T) {
 			ignoreMarginWhitespace: false,
 			want:                   "Normal \x1b[31mRE\x1b[0m\x1b[32m\x1b[0m\x1b[0m*****\x1b[31m\x1b[0m\x1b[32mEN\x1b[0m Normal",
 		},
+		"single line; styled overlay on styled background": {
+			// [red]RED [/r] [reset] [green]GRN[/r] [red]KGROUND TEXT[/r]
+			bg:                     "\x1b[31mRED BACKGROUND TEXT\x1b[0m",
+			overlay:                "\x1b[32mGRN\x1b[0m",
+			row:                    0,
+			col:                    4,
+			ignoreMarginWhitespace: false,
+			want:                   "\x1b[31mRED \x1b[0m\x1b[0m\x1b[32mGRN\x1b[0m\x1b[31mKGROUND TEXT\x1b[0m",
+		},
+		"single line; unclosed ANSI sequence in background": {
+			// [red]Hello [reset] *** [red]ld
+			bg:                     "\x1b[31mHello World",
+			overlay:                "***",
+			row:                    0,
+			col:                    6,
+			ignoreMarginWhitespace: false,
+			want:                   "\x1b[31mHello \x1b[0m***\x1b[31mld",
+		},
 		"multi-line; ANSI sequence spans lines": {
+			// Line 1: Normal [red]R [reset] ***
+			// Line 2: TEXT[/r]     [reset] ***
+			// Line 3: Normal
 			bg:                     "Normal \x1b[31mRED\nTEXT\x1b[0m\nNormal",
 			overlay:                "***\n***",
 			row:                    0,
