@@ -1,7 +1,7 @@
 package charmutils
 
 import (
-	"github.com/charmbracelet/bubbles/key"
+	"charm.land/bubbles/v2/key"
 )
 
 // ConstructKeyBinding creates a new binding with the given keys and a help message with the

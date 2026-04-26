@@ -3,7 +3,7 @@ package charmutils
 import (
 	"strconv"
 
-	"github.com/charmbracelet/huh"
+	"charm.land/huh/v2"
 )
 
 // HuhIntRangeOptions creates a new slice of integer options using the lower and upper bound (inclusive).

@@ -3,8 +3,8 @@ package charmutils
 import (
 	"testing"
 
+	"charm.land/lipgloss/v2"
 	"github.com/MakeNowJust/heredoc"
-	"github.com/charmbracelet/lipgloss"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -128,7 +128,7 @@ func TestOverlay(t *testing.T) {
 			row:                    0,
 			col:                    5,
 			ignoreMarginWhitespace: false,
-			want:                   "Nostr*****bero modi velit neque dolores.",
+			want:                   "Nostr\x1b[4;31;4m*\x1b[m\x1b[4;31;4m*\x1b[m\x1b[4;31;4m*\x1b[m\x1b[4;31;4m*\x1b[m\x1b[4;31;4m*\x1b[mbero modi velit neque dolores.",
 		},
 		"single line; manual escape code": {
 			bg:                     "Nostrum libero modi velit neque dolores.",
@@ -184,7 +184,7 @@ func TestOverlay(t *testing.T) {
 			row:                    0,
 			col:                    5,
 			ignoreMarginWhitespace: false,
-			want:                   "Norma*****\x1b[31m TEXT\x1b[0m Normal",
+			want:                   "Norma\x1b[31m\x1b[0m*****\x1b[31m TEXT\x1b[0m Normal",
 		},
 		"single line; overlay ends after ANSI sequence": {
 			bg:                     "Normal \x1b[31mRED TEXT\x1b[0m Normal",
@@ -192,7 +192,7 @@ func TestOverlay(t *testing.T) {
 			row:                    0,
 			col:                    12,
 			ignoreMarginWhitespace: false,
-			want:                   "Normal \x1b[31mRED T\x1b[0m*****ormal",
+			want:                   "Normal \x1b[31mRED T\x1b[0m*****\x1b[31m\x1b[0mormal",
 		},
 		"single line; multiple ANSI sequences": {
 			bg:                     "Normal \x1b[31mRED\x1b[0m \x1b[32mGREEN\x1b[0m Normal",
@@ -200,7 +200,7 @@ func TestOverlay(t *testing.T) {
 			row:                    0,
 			col:                    9,
 			ignoreMarginWhitespace: false,
-			want:                   "Normal \x1b[31mRE\x1b[0m*****\x1b[32mEN\x1b[0m Normal",
+			want:                   "Normal \x1b[31mRE\x1b[0m\x1b[32m\x1b[0m*****\x1b[31m\x1b[0m\x1b[32mEN\x1b[0m Normal",
 		},
 		"multi-line; ANSI sequence spans lines": {
 			bg:                     "Normal \x1b[31mRED\nTEXT\x1b[0m\nNormal",
@@ -208,7 +208,7 @@ func TestOverlay(t *testing.T) {
 			row:                    0,
 			col:                    8,
 			ignoreMarginWhitespace: false,
-			want:                   "Normal \x1b[31mR\x1b[0m***\n\x1b[31mTEXT\x1b[0m    ***\nNormal",
+			want:                   "Normal \x1b[31mR***\nTEXT\x1b[0m    ***\nNormal",
 		},
 	}
 

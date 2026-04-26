@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"reflect"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 // UpdateTypedModel performs an update on the model using the given msg.
